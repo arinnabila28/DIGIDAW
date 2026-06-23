@@ -59,7 +59,14 @@
                         </div>
                         <div class="col-md-6 form-group">
                             <label>Subjek</label>
-                            <input type="text" name="subjek" class="form-control" value="<?= esc($book['subjek'] ?? '') ?>">
+                            <select name="subjek" class="form-control" required>
+                                <option value="">-- Pilih Subjek --</option>
+                                <?php foreach ($subjek_list as $s): ?>
+                                    <option value="<?= esc($s['nama_subjek']) ?>" <?= ($book['subjek'] == $s['nama_subjek']) ? 'selected' : '' ?>>
+                                        <?= esc($s['nama_subjek']) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
                         </div>
 
                         <div class="col-md-6 form-group">

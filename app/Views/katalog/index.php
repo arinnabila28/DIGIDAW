@@ -73,16 +73,29 @@
             <i class="ti ti-search" style="font-size:15px;color:var(--faint)"></i>
             <input type="text" name="q" value="<?= esc($q ?? '') ?>" placeholder="Cari di katalog…">
         </form>
+        
+        <?php 
+            // Siapkan variabel agar filter Format dan Pencarian (Subjek/Keyword) bisa berjalan bersamaan
+            $currentTipe = $tipe ?? 'semua'; 
+            $searchQuery = (($q ?? '') !== '') ? '&q=' . urlencode($q) : '';
+            $tipeQuery   = ($currentTipe !== 'semua') ? '&tipe=' . $currentTipe : '';
+        ?>
+        
         <div>
             <h4>Format</h4>
-            <div class="kseg"><span class="on">Semua</span><span>Fisik</span><span>Digital</span></div>
+            <div class="kseg">
+                <span class="<?= $currentTipe === 'semua' ? 'on' : '' ?>" onclick="location.href='<?= base_url('katalog?tipe=semua' . $searchQuery) ?>'">Semua</span>
+                <span class="<?= $currentTipe === 'fisik' ? 'on' : '' ?>" onclick="location.href='<?= base_url('katalog?tipe=fisik' . $searchQuery) ?>'">Fisik</span>
+                <span class="<?= $currentTipe === 'digital' ? 'on' : '' ?>" onclick="location.href='<?= base_url('katalog?tipe=digital' . $searchQuery) ?>'">Digital</span>
+            </div>
         </div>
         <div>
             <h4>Subjek</h4>
             <div class="ksub">
-                <a href="<?= base_url('katalog') ?>" class="<?= ($q ?? '')==='' ? 'on' : '' ?>">Semua</a>
+                <a href="<?= base_url('katalog' . ($currentTipe !== 'semua' ? '?tipe=' . $currentTipe : '')) ?>" class="<?= ($q ?? '')==='' ? 'on' : '' ?>">Semua</a>
+                
                 <?php foreach ($subjects as $s): ?>
-                    <a href="<?= base_url('katalog?q=' . urlencode($s)) ?>" class="<?= strcasecmp($q ?? '', $s)===0 ? 'on' : '' ?>"><?= esc($s) ?></a>
+                    <a href="<?= base_url('katalog?q=' . urlencode($s) . $tipeQuery) ?>" class="<?= strcasecmp($q ?? '', $s)===0 ? 'on' : '' ?>"><?= esc($s) ?></a>
                 <?php endforeach; ?>
             </div>
         </div>

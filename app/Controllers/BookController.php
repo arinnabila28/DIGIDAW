@@ -191,15 +191,24 @@ public function update($id)
 
     public function ajaxCreate()
     {
+        $subjekModel = new \App\Models\SubjekModel();
         
-        return view('books/modal_create'); 
+        $data = [
+            // Ambil semua subjek dan urutkan sesuai abjad A-Z
+            'subjek_list' => $subjekModel->orderBy('nama_subjek', 'ASC')->findAll()
+        ];
+        
+        return view('books/modal_create', $data); 
     }
 
     public function ajaxEdit($id)
     {
         $model = new \App\Models\BookModel();
+        $subjekModel = new \App\Models\SubjekModel();
+        
         $data = [
-            'book' => $model->find($id)
+            'book'        => $model->find($id),
+            'subjek_list' => $subjekModel->orderBy('nama_subjek', 'ASC')->findAll()
         ];
         
         return view('books/modal_edit', $data);

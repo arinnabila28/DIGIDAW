@@ -15,7 +15,7 @@ class JurnalModel extends Model
 
     protected $allowedFields = [
         'judul', 'slug', 'penulis', 'nama_jurnal', 'penerbit', 'tahun',
-        'volume', 'nomor', 'halaman', 'doi', 'issn', 'bidang', 'abstrak', 'file_pdf',
+        'volume', 'nomor', 'halaman', 'doi', 'issn', 'bidang', 'abstrak', 'file_pdf', 'cover',
     ];
 
     /** Slug unik dari judul; $ignoreId untuk lewati baris yang sedang diedit. */

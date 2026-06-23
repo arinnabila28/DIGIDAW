@@ -89,6 +89,14 @@
                 <?php endif; ?>
             </div>
 
+            <div class="form-group">
+                <label>Cover Jurnal</label>
+                <input type="file" name="cover_img" class="form-control-file" accept="image/png, image/jpeg, image/webp">
+                <?php if ($isEdit && ! empty($jurnal['cover'])): ?>
+                    <small class="text-muted d-block mt-1">Saat ini: <?= esc($jurnal['cover']) ?></small>
+                <?php endif; ?>
+            </div>
+
         </div>
         <div class="card-footer">
             <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy"></i> Simpan</button>

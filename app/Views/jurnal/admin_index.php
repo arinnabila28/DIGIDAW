@@ -21,6 +21,7 @@
                     <th style="width:80px">Tahun</th>
                     <th style="width:80px">PDF</th>
                     <th style="width:150px">Aksi</th>
+                    <th style="width:80px">Cover</th> <th style="width:80px">PDF</th>
                 </tr>
             </thead>
             <tbody>
@@ -38,6 +39,13 @@
                             <a href="<?= base_url('kelola/jurnal/edit/' . $j['id_jurnal']) ?>" class="btn btn-sm btn-default" title="Edit"><i class="ti ti-pencil"></i></a>
                             <a href="<?= base_url('kelola/jurnal/hapus/' . $j['id_jurnal']) ?>" class="btn btn-sm btn-default text-danger" title="Hapus"
                                onclick="return confirm('Hapus jurnal ini?')"><i class="ti ti-trash"></i></a>
+                        </td>
+                        <td>
+                            <?php if (! empty($j['cover'])): ?>
+                                <img src="<?= base_url('uploads/covers/' . $j['cover']) ?>" style="width:50px; height:auto;">
+                            <?php else: ?>
+                                <span class="text-muted">—</span>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; endif; ?>

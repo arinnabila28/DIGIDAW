@@ -67,8 +67,13 @@
   <div class="jlist">
     <?php foreach ($list as $j): ?>
       <a href="<?= base_url('jurnal/' . $j['slug']) ?>" class="card jcard">
-        <span class="ic"><i class="ti ti-file-text"></i></span>
-        <div class="body">
+        <?php if (! empty($j['cover']) && file_exists(FCPATH . 'uploads/covers/' . $j['cover'])): ?>
+          <img src="<?= base_url('uploads/covers/' . $j['cover']) ?>" style="width:60px; height:80px; object-fit:cover; border-radius:4px;">
+        <?php else: ?>
+          <span class="ic"><i class="ti ti-file-text"></i></span>
+        <?php endif; ?>
+
+    <div class="body">
           <?php if (! empty($j['bidang'])): ?><div class="bidang"><?= esc($j['bidang']) ?></div><?php endif; ?>
           <h3><?= esc($j['judul']) ?></h3>
           <?php if (! empty($j['penulis'])): ?><div class="by"><?= esc($j['penulis']) ?></div><?php endif; ?>

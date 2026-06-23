@@ -94,24 +94,29 @@ class JurnalController extends BaseController
 
     public function store()
     {
-        if (! $this->validate(['judul' => 'required|min_length[3]'])) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
-        }
+    if (! $this->validate(['judul' => 'required|min_length[3]'])) {
+        return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+    }
 
-        $model = new JurnalModel();
-        $judul = $this->request->getPost('judul');
+    $model = new JurnalModel();
+    $judul = $this->request->getPost('judul');
+    $data = $this->collect($judul, $model->makeSlug($judul));
 
-        $data = $this->collect($judul, $model->makeSlug($judul));
-        $up   = $this->handlePdf();
-        if ($up['error']) {
-            return redirect()->back()->withInput()->with('error', $up['error']);
-        }
-        if ($up['name']) {
-            $data['file_pdf'] = $up['name'];
-        }
+    // Proses PDF
+    $up = $this->handlePdf();
+    if ($up['error']) { return redirect()->back()->withInput()->with('error', $up['error']); }
+    if ($up['name']) { $data['file_pdf'] = $up['name']; }
 
-        $model->insert($data);
-        return redirect()->to('kelola/jurnal')->with('success', 'Jurnal berhasil ditambahkan.');
+    // PROSES COVER (PASTIKAN ADA DI SINI)
+    $fileCover = $this->request->getFile('cover_img');
+    if ($fileCover && $fileCover->isValid() && !$fileCover->hasMoved()) {
+        $newName = $fileCover->getRandomName();
+        $fileCover->move(FCPATH . 'uploads/covers', $newName);
+        $data['cover'] = $newName;
+    }
+
+    $model->insert($data);
+    return redirect()->to('kelola/jurnal')->with('success', 'Jurnal berhasil ditambahkan.');
     }
 
     public function edit($id = null)
@@ -173,6 +178,7 @@ class JurnalController extends BaseController
             'issn'        => $r->getPost('issn') ?: null,
             'bidang'      => $r->getPost('bidang') ?: null,
             'abstrak'     => $r->getPost('abstrak') ?: null,
+            'cover' => $this->request->getPost('cover_img'),
         ];
     }
 
@@ -186,5 +192,16 @@ class JurnalController extends BaseController
             WRITEPATH . 'uploads/jurnal',
             20
         );
+    }
+    private function handleCover(): array
+    {
+    // Menggunakan library yang sama dengan yang kamu gunakan untuk PDF
+    return lib_simpan_upload(
+        $this->request->getFile('cover_img'), // Nama input file di HTML
+        ['jpg', 'jpeg', 'png', 'webp'],       // Ekstensi yang diizinkan
+        ['image/jpeg', 'image/png', 'image/webp'], // MIME types
+        FCPATH . 'uploads/covers',             // Folder tujuan
+        2                                     // Maksimal ukuran file (2MB)
+    );
     }
 }

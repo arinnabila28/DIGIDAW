@@ -7,11 +7,33 @@ use App\Models\BookModel;
 class KatalogController extends BaseController
 {
     // Katalog publik (boleh tanpa login)
+    // Katalog publik (boleh tanpa login)
     public function index()
     {
         $bookModel = new BookModel();
+        
+        // =====================================================================
+        // 1. TANGKAP PARAMETER KLIK PENGGUNA
+        // =====================================================================
         $q = trim((string) $this->request->getGet('q'));
+        $tipe = $this->request->getGet('tipe') ?: 'semua';
 
+        // =====================================================================
+        // 2. AMBIL DAFTAR SUBJEK DARI TABEL MASTER (ATURAN BARU)
+        // Ini memastikan semua subjek di tabel 'subjek' muncul di sidebar
+        // biarpun belum ada bukunya!
+        // =====================================================================
+        $subjekModel = new \App\Models\SubjekModel();
+        $masterSubjek = $subjekModel->orderBy('nama_subjek', 'ASC')->findAll();
+
+        $subjectsArray = [];
+        foreach ($masterSubjek as $s) {
+            $subjectsArray[] = $s['nama_subjek']; // Ambil namanya saja
+        }
+
+        // =====================================================================
+        // 3. TERAPKAN FILTER KE MODEL BUKU (PENCARIAN & FORMAT)
+        // =====================================================================
         if ($q !== '') {
             $bookModel->groupStart()
                 ->like('title_book', $q)
@@ -20,11 +42,32 @@ class KatalogController extends BaseController
                 ->groupEnd();
         }
 
-        $data = [
-            'title' => 'Katalog Buku — LIBRIS',
-            'books' => $bookModel->orderBy('title_book', 'ASC')->findAll(),
-            'q'     => $q,
+        if ($tipe !== 'semua') {
+            $bookModel->where('tipe', $tipe);
+        }
+
+        // =====================================================================
+        // 4. EKSEKUSI PENGAMBILAN DATA BUKU
+        // =====================================================================
+        $bukuYangDifilter = $bookModel->orderBy('title_book', 'ASC')->findAll();
+
+        // 5. Siapkan warna dasar (tones)
+        $tones = [
+            ['#f4f1ea','#a3967c'], ['#eaf1f4','#7c95a3'], 
+            ['#f4eaef','#a37c90'], ['#eaf4ed','#7ca384'],
+            ['#f4ecea','#a3837c'], ['#eceaf4','#817ca3']
         ];
+
+        // 6. Kirim semua data ke View
+        $data = [
+            'title'    => 'Katalog Buku — LIBRIS',
+            'books'    => $bukuYangDifilter, 
+            'q'        => $q,
+            'tipe'     => $tipe,
+            'tones'    => $tones,
+            'subjects' => $subjectsArray // <--- Sidebar akan mengambil dari Master Subjek!
+        ];
+        
         return view('katalog/index', $data);
     }
 
@@ -77,6 +120,13 @@ class KatalogController extends BaseController
             $rekom = array_merge($rekom, $more);
         }
 
+        // Siapkan warna dasar (tones) untuk rekomendasi di halaman detail
+        $tones = [
+            ['#f4f1ea','#a3967c'], ['#eaf1f4','#7c95a3'], 
+            ['#f4eaef','#a37c90'], ['#eaf4ed','#7ca384'],
+            ['#f4ecea','#a3837c'], ['#eceaf4','#817ca3']
+        ];
+
         return view('katalog/detail', [
             'title'      => $book['title_book'] . ' — LIBRIS',
             'book'       => $book,
@@ -86,6 +136,7 @@ class KatalogController extends BaseController
             'count'      => $count,
             'myReview'   => $myReview,
             'rekom'      => $rekom,
+            'tones'      => $tones, // Mencegah error warna pada buku rekomendasi
         ]);
     }
 }
